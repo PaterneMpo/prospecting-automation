@@ -1,0 +1,14 @@
+version: "3.9"
+
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - HUNTER_API_KEY=${HUNTER_API_KEY:-demo_key}
+      - HUBSPOT_ACCESS_TOKEN=${HUBSPOT_ACCESS_TOKEN:-demo_token}
+      - PIPELINE_MODE=demo
+    volumes:
+      - ./run_logs:/app/run_logs
+    restart: unless-stopped

@@ -1,0 +1,79 @@
+{
+  "name": "Automated Prospecting Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] }
+      },
+      "id": "node-cron",
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/pipeline/run",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "mode", "value": "demo" },
+            { "name": "query", "value": "={{$json.query || 'Sales Director SaaS'}}" },
+            { "name": "count", "value": 15 }
+          ]
+        }
+      },
+      "id": "node-pipeline",
+      "name": "Run Pipeline",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [{ "value1": "={{$json.total_crm_written}}", "operation": "larger", "value2": 0 }]
+        }
+      },
+      "id": "node-check",
+      "name": "Any leads found?",
+      "type": "n8n-nodes-base.if",
+      "position": [710, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#prospecting-alerts",
+        "text": "✅ Pipeline completed!\n• Scraped: {{$json.total_scraped}}\n• Emails found: {{$json.total_enriched}}\n• CRM entries: {{$json.total_crm_written}}\n• Success rate: {{$json.success_rate}}%"
+      },
+      "id": "node-slack-success",
+      "name": "Slack — Success",
+      "type": "n8n-nodes-base.slack",
+      "position": [940, 220],
+      "notes": "Requires Slack credentials configured in n8n"
+    },
+    {
+      "parameters": {
+        "channel": "#prospecting-alerts",
+        "text": "⚠️ Pipeline ran but found 0 leads. Check logs.\nRun ID: {{$json.run_id}}"
+      },
+      "id": "node-slack-warn",
+      "name": "Slack — No leads",
+      "type": "n8n-nodes-base.slack",
+      "position": [940, 380]
+    }
+  ],
+  "connections": {
+    "Daily Trigger": { "main": [[{ "node": "Run Pipeline", "type": "main", "index": 0 }]] },
+    "Run Pipeline": { "main": [[{ "node": "Any leads found?", "type": "main", "index": 0 }]] },
+    "Any leads found?": {
+      "main": [
+        [{ "node": "Slack — Success", "type": "main", "index": 0 }],
+        [{ "node": "Slack — No leads", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Triggers daily, runs the Python pipeline via API, sends Slack notification with results.",
+    "templateId": "prospecting-automation-v1"
+  }
+}

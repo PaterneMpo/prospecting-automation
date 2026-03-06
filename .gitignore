@@ -1,0 +1,41 @@
+# ─── Secrets ──────────────────────────────────────────
+.env
+
+# ─── Python ───────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# ─── Poetry ───────────────────────────────────────────
+# NE PAS ignorer poetry.lock — il doit être commité !
+# poetry.lock garantit des builds reproductibles.
+
+# ─── Tests & qualité ──────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# ─── Environnements virtuels ──────────────────────────
+# Poetry crée son venv dans ~/.cache/pypoetry/virtualenvs/
+# ou dans .venv/ si virtualenvs.in-project = true
+.venv/
+
+# ─── Données & logs ───────────────────────────────────
+run_logs/
+leads_raw.json
+
+# ─── Éditeurs ─────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ─── Système ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
